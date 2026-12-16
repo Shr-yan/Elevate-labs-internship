@@ -79,3 +79,73 @@ This project implements a Multiple Linear Regression model using Python and `sci
 2. Install required dependencies:
    ```bash
    pip install pandas numpy scikit-learn matplotlib seaborn
+
+
+# Task 4: Binary Classification with Logistic Regression
+
+## Overview
+This project implements a binary classification pipeline using **Logistic Regression** on the Breast Cancer Wisconsin dataset (`data.csv`) to classify tumors as **Benign (`0`)** or **Malignant (`1`)**. The workflow covers data cleaning, stratified train-test splitting, feature standardization, model training, performance evaluation, and decision threshold tuning using the sigmoid probability curve.
+
+---
+
+## Dataset Summary
+* **Source File:** `data.csv`
+* **Dimensions:** 569 samples × 33 original columns (30 predictive features after cleaning)
+* **Target Distribution:**
+  * **Benign (`0`):** 357 samples (~62.7%)
+  * **Malignant (`1`):** 212 samples (~37.3%)
+
+---
+
+## Workflow & Methodology
+
+1. **Data Preprocessing**
+   * Dropped `Unnamed: 32` (all 569 values `NaN`) and `id` (non-predictive identifier).
+   * Encoded the categorical `diagnosis` target column into binary integers (`M` → `1`, `B` → `0`).
+
+2. **Train-Test Split & Feature Scaling**
+   * Split the dataset into **80% training (455 samples)** and **20% testing (114 samples)** using `stratify=y` and `random_state=42` to preserve class proportions.
+   * Applied `StandardScaler` fit strictly on `X_train` and transformed both `X_train` and `X_test` to prevent data leakage.
+
+3. **Model Training**
+   * Trained a `LogisticRegression(random_state=42)` classifier from `scikit-learn` on the standardized feature set.
+
+4. **Model Evaluation (Default Threshold = 0.5)**
+   * Evaluated predictions using a Confusion Matrix, Classification Report (Precision, Recall, F1-Score), and ROC-AUC score.
+
+5. **Sigmoid Function & Threshold Tuning**
+   * Analyzed how the sigmoid function $\sigma(z) = \frac{1}{1 + e^{-z}}$ maps raw linear scores $z = w \cdot x + b$ into probabilities between $0$ and $1$.
+   * Tested thresholds across `[0.2, 0.3, 0.4, 0.5, 0.6, 0.7]` to minimize False Negatives (missed malignant diagnoses).
+
+---
+
+## Results & Metrics
+
+### Default Threshold (`0.5`) Performance
+| Metric | Benign (`0`) | Malignant (`1`) | Overall / Macro |
+| :--- | :---: | :---: | :---: |
+| **Precision** | 0.96 | 0.9750 | 0.97 |
+| **Recall** | 0.99 | 0.9286 | 0.96 |
+| **F1-Score** | 0.97 | 0.9512 | 0.96 |
+| **Accuracy** | — | — | **96.49%** (110/114) |
+| **ROC-AUC** | — | — | **0.9960** |
+
+### Threshold Tuning Comparison (Malignant Class)
+| Threshold | Precision | Recall | F1-Score | False Negatives |
+| :---: | :---: | :---: | :---: | :---: |
+| `0.2` | 0.9111 | 0.9762 | 0.9425 | 1 |
+| **`0.3` (Optimal)** | **0.9762** | **0.9762** | **0.9762** | **1** |
+| `0.4` | 0.9756 | 0.9524 | 0.9639 | 2 |
+| `0.5` (Default) | 0.9750 | 0.9286 | 0.9512 | 3 |
+| `0.6` | 1.0000 | 0.9048 | 0.9500 | 4 |
+| `0.7` | 1.0000 | 0.9048 | 0.9500 | 4 |
+
+**Key Takeaway:** Lowering the classification threshold from `0.5` to **`0.3`** reduced False Negatives from **3 down to 1**, boosting Malignant Recall from **92.86% to 97.62%** while maintaining **97.62% Precision** (Confusion Matrix: `[[71, 1], [1, 41]]`).
+
+---
+
+## Tech Stack
+* **Language:** Python 3
+* **Libraries:** `pandas`, `numpy`, `scikit-learn`, `matplotlib`
+
+##
