@@ -149,3 +149,66 @@ This project implements a binary classification pipeline using **Logistic Regres
 * **Libraries:** `pandas`, `numpy`, `scikit-learn`, `matplotlib`
 
 ##
+
+
+
+
+# Task 5: Decision Tree & Random Forest Classification
+
+This project applies **Decision Tree** and **Random Forest** classifiers to the Heart Disease dataset (`heart.csv`) to predict the presence of heart disease, analyze overfitting, interpret feature importances, and evaluate generalization using cross-validation.
+
+---
+
+## Files in This Folder
+* `heart.csv` — Heart Disease dataset (13 clinical features + `target`).
+* `Decision_tree.ipynb` — Data preprocessing, duplicate removal, Decision Tree training, visualization, and depth/overfitting analysis.
+* `Random_forest.ipynb` — Random Forest training, feature importance analysis, and 5-fold Stratified Cross-Validation.
+
+---
+
+## Data Preprocessing
+* **Missing Values:** None (`0` across all 14 columns).
+* **Encoding:** All features are already numerically encoded; no columns were dropped.
+* **Duplicate Removal:** Found and removed **723 duplicate rows** out of 1,025, leaving **302 unique records**. Removing duplicates before splitting prevents data leakage between training and test sets.
+* **Train/Test Split:** 80% training / 20% testing (`stratify=y`, `random_state=42`).
+* **Scaling:** Not required for tree-based models, since splits are based on feature thresholds rather than distances.
+
+---
+
+## Model Results
+
+### 1. Decision Tree Classifier
+* Unconstrained trees quickly memorize the training data (**100% train accuracy** vs. **~80.33% test accuracy**), showing clear overfitting.
+* Controlling `max_depth` helps balance bias and variance, making the tree simpler and better at generalizing.
+
+### 2. Random Forest Classifier (`n_estimators=100`, `random_state=42`)
+* **Train Accuracy:** `1.0000` (100.00%)
+* **Single-Split Test Accuracy:** `0.7541` (75.41%)
+* **5-Fold Stratified Cross-Validation:**
+  * Fold Accuracies: `[0.7869, 0.8033, 0.8333, 0.8833, 0.8167]`
+  * **Mean CV Accuracy:** **`0.8247` (82.47%)**
+  * **Standard Deviation:** `0.0331`
+
+---
+
+## Top Feature Importances (Random Forest)
+| Rank | Feature | Importance |
+| :--- | :--- | :--- |
+| 1 | `cp` (Chest Pain Type) | `0.1740` |
+| 2 | `thalach` (Max Heart Rate) | `0.1316` |
+| 3 | `ca` (Major Vessels) | `0.1057` |
+| 4 | `oldpeak` (ST Depression) | `0.0966` |
+| 5 | `thal` (Thalassemia) | `0.0904` |
+| 6 | `age` | `0.0830` |
+
+*(Lowest contributing features: `slope` `0.0298`, `restecg` `0.0243`, `fbs` `0.0112`.)*
+
+---
+
+## Which Model Is Better for This Dataset and Why?
+
+**Random Forest is the better model overall for this dataset.**
+
+* **Higher reliable accuracy:** While the single test split happened to score lower for Random Forest (`75.41%` vs. `80.33%`), that is due to having only **61 samples** in the test set after removing duplicates. Using **5-fold Stratified Cross-Validation** gives a much more trustworthy picture—Random Forest achieved an average accuracy of **82.47% ± 3.31%**.
+* **Reduced overfitting & lower variance:** A single Decision Tree is sensitive to small changes in the training data and easily memorizes noise. Random Forest averages predictions across 100 trees built on random subsets of data and features, making it more stable and better at generalizing to unseen patients.
+* **When to still use a Decision Tree:** If you need a fully interpretable, step-by-step flowchart that a doctor or stakeholder can read easily, a pruned Decision Tree (`max_depth` tuned) is simpler to explain.
